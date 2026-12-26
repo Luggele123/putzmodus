@@ -4,18 +4,22 @@ const HOLD_MS = 5000;      // so lange muss der Finger liegen
 const SHOW_AFTER_MS = 1000; // vorher kein Kreis
 const MAX_MOVE_PX = 15;
 const BURST_MS = 450;
+const DONE_MS = 2500;       // so lange bleibt die Meldung nach dem Entsperren
 
 const root = document.documentElement;
 const home = document.getElementById('home');
 const lock = document.getElementById('lock');
 const dot = document.getElementById('dot');
 const count = document.getElementById('count');
+const done = document.getElementById('done');
+const start = document.getElementById('start');
 const themeColor = document.querySelector('meta[name="theme-color"]');
 
 let locked = false;
 let unlocking = false;
 let press = null; // { id, x, y, since }
 let frame = 0;
+let doneTimer = 0;
 let wakeLock = null;
 
 async function keepAwake() {
@@ -37,6 +41,7 @@ function lockScreen() {
   unlocking = false;
   root.classList.add('locked');
   themeColor.content = '#000000';
+  clearTimeout(doneTimer);
   home.hidden = true;
   lock.hidden = false;
   keepAwake();
@@ -52,6 +57,12 @@ function unlockScreen() {
   count.hidden = true;
   dot.style.transition = '';
   home.hidden = false;
+  done.hidden = false;
+  start.hidden = true;
+  doneTimer = setTimeout(() => {
+    done.hidden = true;
+    start.hidden = false;
+  }, DONE_MS);
   if (wakeLock) wakeLock.release();
   wakeLock = null;
 }
@@ -144,6 +155,6 @@ document.addEventListener('visibilitychange', () => {
   else if (!unlocking) reset();
 });
 
-document.getElementById('start').addEventListener('click', lockScreen);
+start.addEventListener('click', lockScreen);
 
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');

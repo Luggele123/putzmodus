@@ -50,6 +50,13 @@ html.locked body {
   background: #000000;
 }
 
+#done {
+  font: 600 24px/1.35 -apple-system, system-ui, sans-serif;
+  color: #111111;
+  text-align: center;
+  padding: 0 32px;
+}
+
 #start {
   font: 600 20px -apple-system, system-ui, sans-serif;
   color: #ffffff;

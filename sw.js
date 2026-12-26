@@ -1,5 +1,5 @@
 // Bei jeder Änderung an der App die Version erhöhen, sonst bleibt die alte im Cache.
-const CACHE = 'putzen-v2';
+const CACHE = 'putzen-v3';
 const FILES = ['./', 'index.html', 'style.css', 'app.js', 'manifest.webmanifest', 'icon-180.png', 'icon-192.png', 'icon-512.png'];
 
 self.addEventListener('install', (event) => {
