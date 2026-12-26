@@ -9,6 +9,7 @@ const root = document.documentElement;
 const home = document.getElementById('home');
 const lock = document.getElementById('lock');
 const dot = document.getElementById('dot');
+const count = document.getElementById('count');
 const themeColor = document.querySelector('meta[name="theme-color"]');
 
 let locked = false;
@@ -48,6 +49,7 @@ function unlockScreen() {
   themeColor.content = '#f4f4f2';
   lock.hidden = true;
   dot.hidden = true;
+  count.hidden = true;
   dot.style.transition = '';
   home.hidden = false;
   if (wakeLock) wakeLock.release();
@@ -58,12 +60,20 @@ function reset() {
   cancelAnimationFrame(frame);
   press = null;
   dot.hidden = true;
+  count.hidden = true;
 }
 
 function startPress(touch) {
   reset();
   press = { id: touch.identifier, x: touch.clientX, y: touch.clientY, since: performance.now() };
   frame = requestAnimationFrame(tick);
+}
+
+// Doppelschlag wie ein Puls, einmal pro Sekunde
+function heartbeat(ms) {
+  const t = ms % 1000;
+  const beat = (start) => (t >= start && t < start + 180 ? Math.sin(((t - start) / 180) * Math.PI) : 0);
+  return beat(0) + 0.6 * beat(220);
 }
 
 function tick() {
@@ -73,12 +83,19 @@ function tick() {
 
   if (held >= SHOW_AFTER_MS) {
     const progress = (held - SHOW_AFTER_MS) / (HOLD_MS - SHOW_AFTER_MS);
-    const pulse = 1 + 0.12 * Math.sin((held / 800) * 2 * Math.PI);
+    const pulse = 1 + 0.18 * heartbeat(held);
     dot.style.left = press.x + 'px';
     dot.style.top = press.y + 'px';
     dot.style.transform = `scale(${(0.6 + 1.2 * progress) * pulse})`;
     dot.style.opacity = 0.25 + 0.75 * progress;
     dot.hidden = false;
+
+    count.textContent = Math.ceil((HOLD_MS - held) / 1000);
+    count.style.left = press.x + 'px';
+    // nahe am oberen Rand unter dem Finger anzeigen
+    count.style.top = (press.y > 220 ? press.y - 150 : press.y + 150) + 'px';
+    count.style.transform = `scale(${pulse})`;
+    count.hidden = false;
   }
   frame = requestAnimationFrame(tick);
 }
@@ -87,6 +104,7 @@ function burst() {
   const { x, y } = press;
   press = null;
   unlocking = true;
+  count.hidden = true;
   // Radius bis zur entferntesten Ecke, bezogen auf den 50-px-Grundradius
   const far = Math.hypot(Math.max(x, lock.clientWidth - x), Math.max(y, lock.clientHeight - y));
   dot.style.transition = `transform ${BURST_MS}ms ease-in, opacity ${BURST_MS}ms`;

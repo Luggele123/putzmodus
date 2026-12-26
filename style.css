@@ -80,3 +80,14 @@ html.locked body {
   background: #f4f4f2;
   pointer-events: none;
 }
+
+/* Countdown über dem Finger, damit er nicht verdeckt wird. */
+#count {
+  position: absolute;
+  width: 120px;
+  margin: -40px 0 0 -60px;
+  font: 700 72px/80px -apple-system, system-ui, sans-serif;
+  text-align: center;
+  color: #f4f4f2;
+  pointer-events: none;
+}
